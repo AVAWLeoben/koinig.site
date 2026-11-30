@@ -1,0 +1,776 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HSI Joblib Designer</title><style>
+:root{color-scheme:dark;--bg:#0b1018;--panel:#141d2a;--border:#2c394b;--muted:#a0aec0;--accent:#6385ee}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eaf0fa;font:14px system-ui,sans-serif}header{padding:16px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;flex-wrap:wrap}h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 12px}h3{font-size:13px;margin:8px 0;color:var(--muted)}button,input,select{font:inherit;color:inherit;background:#1a2636;border:1px solid #3a4a60;border-radius:6px;padding:8px;min-width:0}button{cursor:pointer}button:disabled{opacity:.4;cursor:default}button:hover:not(:disabled){border-color:#90a9e9}.primary{background:#365bc5;border-color:#587ae1}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}.grow{flex:1}.small,.hint{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;min-width:0}.grid{display:grid;grid-template-columns: minmax(290px,370px) minmax(0,1fr);gap:12px;max-width:1700px;margin:14px auto;padding:0 14px}.stack{display:grid;gap:10px;align-content:start}.block{border:1px solid var(--border);border-radius:7px;padding:10px;background:#101722}.fields{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.fields label{display:grid;gap:4px;font-size:12px;color:var(--muted);flex:1;min-width:95px}.fields input,.fields select{width:100%}.tabs button.active{background:#365bc5}.status{white-space:pre-wrap;overflow-wrap:anywhere;color:#b9c9e8;max-width:100%;font-size:13px}.error{color:#ff8793}.good{color:#76e3ad}canvas{width:100%;display:block;background:#0c131d;border-radius:6px}#spectral{height:clamp(290px,49vh,540px)}#legend{margin-top:10px}.swatch{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}.classrow{display:flex;gap:8px;align-items:center;padding:8px 0}.classrow input[type=color]{width:32px;height:30px;padding:2px}.filelist{max-height:160px;overflow:auto}.fileline{display:flex;gap:6px;align-items:center;padding:4px 0;font-size:12px}.fileline span{flex:1;overflow-wrap:anywhere}.fileline button{padding:3px 6px}.prediction-images{display:grid;grid-template-columns:1fr 1fr;gap:12px}.prediction-images canvas{height:auto;max-height:70vh;object-fit:contain;image-rendering:pixelated}.overlay{position:fixed;inset:0;display:none;background:#05080cbb;z-index:50;place-items:center}.overlay.show{display:grid}.loading-card{background:var(--panel);padding:20px;border:1px solid var(--border);border-radius:10px;width:min(470px,90vw)}.progressbar{height:6px;background:#26344a;margin-top:10px;border-radius:9px;overflow:hidden}.progressbar>div{height:100%;background:#6385ee}.check{display:flex;align-items:center;gap:6px}#roiDialog{position:fixed;inset:0;z-index:60;background:#070a0fee;display:none;align-items:center;justify-content:center}#roiDialog.show{display:flex}.roiCard{width:min(1000px,96vw);max-height:96vh;overflow:auto;background:#111721;border:1px solid #35445a;border-radius:12px;padding:14px;display:grid;gap:8px}#roiCanvas{height:min(60vh,650px);width:100%;touch-action:none;cursor:crosshair}.roiFields{display:flex;gap:8px;flex-wrap:wrap}.roiFields input{width:85px}[hidden]{display:none!important}@media(max-width:850px){.grid{grid-template-columns:1fr}.prediction-images{grid-template-columns:1fr}}
+
+#design{grid-template-columns: minmax(210px,260px) minmax(0,1fr);max-width:1900px}.visual-layout{display:grid;grid-template-columns:175px minmax(210px,1fr) 220px;gap:12px;min-height:350px}.library,.inspector{background:#101722;border:1px solid var(--border);border-radius:8px;padding:10px;min-width:0}.library h3{margin:12px 0 6px}.palette-item{display:block;width:100%;text-align:left;margin:4px 0;padding:7px 9px;border-left:3px solid #6385ee;cursor:grab;font-size:12px}.palette-item[data-type=feature]{border-left-color:#d4a529}.palette-item[data-type=model]{border-left-color:#48c49a}.graph{background-color:#0c131d;background-image:radial-gradient(#344358 1px,transparent 1px);background-size:16px 16px;border:1px solid var(--border);border-radius:8px;padding:12px;max-height:520px;overflow:auto;display:flex;flex-direction:column;align-items:center}.node{width:min(100%,270px);border:1px solid #405776;border-left:4px solid #6385ee;background:#1a2636;border-radius:8px;padding:10px;cursor:grab;position:relative;text-align:left}.node.selected{outline:2px solid #9db5ff;outline-offset:2px}.node.feature{border-left-color:#d4a529}.node.model{border-left-color:#48c49a}.node.input{border-left-color:#a0aec0;cursor:pointer}.node.output{border-left-color:#a0aec0;cursor:default}.node .small{margin-top:4px}.slot{width:min(100%,270px);height:32px;flex-shrink:0;display:grid;place-items:center;color:#8da2bd;position:relative;font-size:17px;border:1px dashed transparent;border-radius:6px}.slot:before{content:'';position:absolute;top:0;bottom:0;left:50%;border-left:1px solid #53667f;z-index:0}.slot span{z-index:1;background:#0c131d;padding:0 4px}.slot.over,.node.over{border-color:#9db5ff;background:#263b60}.inspector .fields{display:grid}.inspector .fields label{min-width:0}.inspector .row button{padding:5px 8px}#spectral{height:clamp(240px,36vh,430px)}.graph-note{margin:8px 0 0}.visual-panel .row{margin-bottom:8px}@media(max-width:1150px){.visual-layout{grid-template-columns:145px minmax(170px,1fr)}.inspector{grid-column:1/-1}.inspector .fields{display:flex}}@media(max-width:850px){#design{grid-template-columns:1fr}.visual-layout{grid-template-columns:135px minmax(140px,1fr)}}
+.graph{position:relative;min-height:350px}.graph .node{flex-shrink:0}.graph.drag-active{outline:2px solid #6385ee;outline-offset:-2px}.graph .node.insert-before{box-shadow:0 -4px 0 #8eaeff}.graph .node.insert-after{box-shadow:0 4px 0 #8eaeff}.graph .node.drop-replace{outline:2px solid #48c49a;background:#263b60}.graph .slot{width:100%}.graph .slot.insert-slot{background:#263b60;border-color:#8eaeff}.graph-note{line-height:1.5}
+#blockHoverTip{position:fixed;z-index:10000;max-width:min(310px,calc(100vw - 16px));width:max-content;padding:10px 12px;border:1px solid #536984;border-radius:7px;background:#202d40;color:#edf3ff;font-size:12px;line-height:1.5;box-shadow:0 6px 20px #0008;pointer-events:none;}#blockHoverTip[hidden]{display:none;}
+
+/* Compact cursor-adjacent activity HUD; never intercepts input. */
+#tipPreference{font-size:11px;color:var(--muted);gap:4px;white-space:nowrap}#tipPreference input{margin:0;accent-color:#6385ee;width:13px;height:13px}
+#cursorHud{position:fixed;z-index:1000;pointer-events:none;display:flex;align-items:center;gap:6px;color:#c6e8d2;filter:drop-shadow(0 1px 3px #000b);opacity:0;transition:opacity .15s;max-width:230px}
+#cursorHud.visible{opacity:1}#cursorHud svg{width:26px;height:26px;flex:none;overflow:visible}#cursorHud .track{stroke:#263d36;stroke-width:3;fill:#0b1018a8}#cursorHud .arc{stroke:#79dba0;stroke-width:3;fill:none;stroke-linecap:round;transform-origin:16px 16px;transform:rotate(-90deg);transition:stroke-dasharray .15s}#cursorHud.indeterminate .arc{animation:hudSpin 1.15s linear infinite}#cursorHud .hudText{font-size:10px;line-height:1.3;background:#0b1018dd;border-radius:4px;padding:3px 5px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cursorHud.done .arc{stroke:#79dba0}#cursorHud.failed .arc{stroke:#ff8793}#cursorHud.failed .hudText{color:#ff8793}@keyframes hudSpin{to{transform:rotate(270deg)}}@media(prefers-reduced-motion:reduce){#cursorHud.indeterminate .arc{animation:none}#cursorHud{transition:none}}
+body:has(#roiDialog.show) #cursorHud{visibility:hidden}
+/* The existing loading overlay continues to guard MAT loading, but no longer obscures the workspace. */
+#loading.overlay.show{background:transparent}#loading .loading-card{display:none}
+</style></head><body><header><h1>HSI Joblib Designer</h1><span class="small">Standalone · local processing</span><div class="row tabs"><button data-tab="design" class="active">Training & pipeline</button><button data-tab="prediction">Prediction</button></div><span class="grow"></span><label id="tipPreference" class="check"><input type="checkbox" id="disableTips"> Disable tooltips</label><button id="resetRuntime">Reset engine</button><span id="runtime" class="small">Engine not started</span></header>
+<div id="design" class="grid"><aside class="stack"><section class="panel"><div class="row"><h2 class="grow">Training classes</h2><button id="sampleMode" title="Generate synthetic PE and PP spectra">Sample Mode</button></div><p id="sampleNotice" class="small" hidden style="color:#efae58">Synthetic demo data — not measured PE/PP spectra or a production model.</p><div class="row"><input id="className" class="grow" placeholder="PE, PP, PET…"><button id="addClass">Add</button></div><div id="classes"></div><p id="dataSummary" class="small">No spectra imported.</p><p class="hint">Select a class and import raw, headerless spectra (rows = samples, columns = bands). All rows receive the selected class label.</p><label class="check"><input type="checkbox" id="transpose"> Transpose imported matrices</label><input id="dataInput" type="file" accept=".npy,.npz,.xlsx,.csv" multiple hidden></section></aside><main class="stack"><section class="panel visual-panel"><div class="row"><h2 class="grow">Pipeline canvas</h2><button id="train" class="primary">Train pipeline</button><button id="export" disabled>Export .joblib</button><button id="saveConfig">Save settings</button><button id="loadConfig">Load settings</button><input id="configInput" type="file" accept=".json" hidden></div><div class="visual-layout"><div class="library" id="library"><h2>Block library</h2></div><div id="blocks" class="graph" aria-label="Pipeline canvas"></div><div class="inspector" id="inspector"></div></div><p class="small graph-note">Drop blocks anywhere on the canvas. For preprocessing, the blue insertion marker shows the position; selectors and classifiers replace their corresponding block. Drag existing blocks to reorder, or click a library item to add it. No training data needed to edit.</p><div hidden><select id="addKind"></select><button id="addBlock">Add</button><div id="feature"></div><div id="classifier"></div></div></section><section class="panel"><div class="row"><h2 class="grow">Adaptive spectral preview</h2><select id="stage"><option value="-1">Final preprocessing</option><option value="-2">Raw spectra</option></select><button id="refresh">Refresh</button></div><div class="row small" style="margin-bottom:8px"><label class="check"><input id="auto" type="checkbox" checked> Auto update</label><label class="check"><input id="envelopes" type="checkbox" checked> Min–max</label><label class="check"><input id="markers" type="checkbox" checked> Selected bands</label></div><canvas id="spectral"></canvas><div id="legend" class="row"></div><p id="previewInfo" class="small">Import spectra to display class mean and full observed boundaries.</p><details><summary class="small">Selected original band indices (zero-based)</summary><div id="selectedBands" class="small"></div></details></section><section class="panel"><h2>Training status</h2><div id="status" class="status" role="status" aria-live="polite">Ready. Runtime downloads on first use; data remains local.</div><div id="trainInfo" class="small" style="margin-top:8px"></div><canvas id="loss" style="height:150px;margin-top:10px" hidden></canvas></section></main></div>
+<div id="prediction" class="grid" hidden><aside class="stack"><section class="panel"><h2>Independent MAT cube</h2><p id="modelInfo" class="small">Train a pipeline first.</p><button id="loadMat" class="primary" disabled>Load & classify MAT</button><input id="matInput" type="file" accept=".mat" hidden><p id="predStatus" class="status">No prediction yet.</p><div class="row"><button id="savePng" disabled>Export PNG</button><button id="saveMap" disabled>Export NPY map</button></div><div id="distribution" class="stack" style="margin-top:12px"></div><p class="hint">Prediction uses independent cubes, not a random pixel split. Without reference labels this is visual evaluation, not measured accuracy. NPY map uses class order listed here, −1 = invalid.</p></section></aside><main class="panel"><h2>Classification image</h2><div class="prediction-images"><div><h3>Grayscale preview</h3><canvas id="original"></canvas></div><div><h3>Predicted classes</h3><canvas id="classified"></canvas></div></div></main></div>
+<div id="loading" class="overlay"><div class="loading-card"><strong id="loadingTitle">Loading…</strong><p id="loadingText" class="small"></p><div class="progressbar"><div id="loadingFill"></div></div></div></div>
+<div id="roiDialog"><div class="roiCard"><strong id="roiTitle">Select region before loading</strong><div id="roiInfo" class="small"></div><canvas id="roiCanvas"></canvas><div class="roiFields" id="roiFields"></div><div id="roiEstimate" class="small"></div><div class="row"><button id="roiRotate">Rotate preview 90°</button><button id="roiFull">Reset / full cube</button><button id="roiCancel">Cancel</button><button id="roiLoad" class="primary">Load selected region</button></div><label class="check"><input type="checkbox" id="roiLazy" checked> On-demand spectra with shared 128 MiB cache (small chunks only)</label></div></div>
+<script id="engine" type="text/plain">
+import json, io, warnings
+import numpy as np
+import scipy, sklearn, joblib
+from scipy.signal import savgol_filter
+from sklearn.preprocessing import StandardScaler, MinMaxScaler, Normalizer, FunctionTransformer, scale
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.decomposition import PCA
+from sklearn.metrics import mutual_info_score
+from sklearn.neural_network import MLPClassifier
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import SVC, LinearSVC
+from sklearn.ensemble import RandomForestClassifier, ExtraTreesClassifier
+from sklearn.neighbors import KNeighborsClassifier
+X=y=model=None
+
+def json_native(value):
+    if isinstance(value, np.generic):
+        return json_native(value.item())
+    if isinstance(value, np.ndarray):
+        return json_native(value.tolist())
+    if isinstance(value, dict):
+        return {k: json_native(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_native(v) for v in value]
+    if isinstance(value, float) and not np.isfinite(value):
+        raise ValueError('Nonfinite numerical result during training or preview')
+    return value
+
+
+def transform_block(b, n):
+    p=b['params']; k=b['kind']
+    if k=='SG':
+        w=int(p['window']); q=int(p['poly']); d=int(p['deriv'])
+        if w<3 or w%2!=1 or w>n or not 0<=d<=q<w: raise ValueError('SG requires odd window <= feature count and derivative <= polynomial < window')
+        return FunctionTransformer(savgol_filter,kw_args=dict(window_length=w,polyorder=q,deriv=d,axis=1,mode='mirror'),validate=True)
+    if k=='SNV': return FunctionTransformer(scale,kw_args=dict(axis=1),validate=True)
+    if k=='StandardScaler': return StandardScaler()
+    if k=='MinMaxScaler': return MinMaxScaler()
+    if k=='Normalizer': return Normalizer(norm=p['norm'])
+    if k=='Crop':
+        a,z=int(p['first']),int(p['last'])
+        if not 0<=a<=z<n: raise ValueError('Invalid inclusive crop bounds')
+        return selector(np.arange(a,z+1))
+    raise ValueError(k)
+
+def selector(indices):
+    return ColumnTransformer([('bands','passthrough',[int(i) for i in indices])],remainder='drop')
+
+def discretize(A, bins=10):
+    D=np.empty(A.shape,dtype=np.int16)
+    for j in range(A.shape[1]):
+        edges=np.unique(np.quantile(A[:,j],np.linspace(0,1,bins+1)[1:-1]))
+        D[:,j]=np.searchsorted(edges,A[:,j],side='right')
+    return D
+
+def choose_features(A, labels, spec):
+    p=spec['params']; kind=spec['kind']; n=A.shape[1]; k=int(p['count']); gap=int(p['gap'])
+    if not 1<=k<=n or gap<1: raise ValueError('Feature count or minimum spacing invalid')
+    if kind=='PCA bands':
+        q=int(p['pcs'])
+        if not 1<=q<=min(A.shape): raise ValueError('PCA component count exceeds data dimensions')
+        pc=PCA(n_components=q,svd_solver='full').fit(A)
+        score=np.sum(pc.explained_variance_[:,None]*pc.components_**2,axis=0)
+        relevance=score.copy()
+    else:
+        bins=int(p['bins'])
+        if not 2<=bins<=64: raise ValueError('mRMR bins must be 2–64')
+        D=discretize(A,bins); relevance=np.array([mutual_info_score(labels,D[:,j]) for j in range(n)]); red=np.zeros(n); score=relevance.copy()
+    chosen=[]; allowed=np.ones(n,dtype=bool)
+    for i in range(k):
+        if not allowed.any(): raise ValueError('Minimum band spacing prevents selecting requested number of bands')
+        j=int(np.argmax(np.where(allowed,score,-np.inf))); chosen.append(j)
+        allowed[max(0,j-gap+1):min(n,j+gap)]=False
+        if kind=='mRMR' and i+1<k:
+            for z in np.flatnonzero(allowed): red[z]+=mutual_info_score(D[:,j],D[:,z])
+            score=relevance-red/(i+1)
+    return np.sort(chosen), relevance
+
+def estimator(conf):
+    k=conf['kind']; p=conf['params']; seed=42
+    if k=='MLP': return MLPClassifier(hidden_layer_sizes=tuple(int(i) for i in p['layers'].split(',')),activation=p['activation'],alpha=float(p['alpha']),max_iter=int(p['iterations']),random_state=seed)
+    if k=='LDA': return LinearDiscriminantAnalysis()
+    if k=='Logistic regression': return LogisticRegression(C=float(p['C']),max_iter=1000,random_state=seed)
+    if k=='Linear SVM': return LinearSVC(C=float(p['C']),random_state=seed)
+    if k=='RBF SVM': return SVC(C=float(p['C']),gamma=p['gamma'] if p['gamma'] in ('scale','auto') else float(p['gamma']),probability=bool(p['probability']),random_state=seed)
+    if k in ('Random forest','Extra trees'): return (RandomForestClassifier if k=='Random forest' else ExtraTreesClassifier)(n_estimators=int(p['trees']),max_depth=int(p['depth']) or None,n_jobs=1,random_state=seed)
+    if k=='KNN': return KNeighborsClassifier(n_neighbors=int(p['neighbors']),n_jobs=1)
+    raise ValueError(k)
+
+def set_data(buf, rows, cols, labels):
+    global X,y,model
+    X=np.frombuffer(buf,dtype='<f4').copy().reshape(rows,cols); y=np.asarray(labels,dtype=str); model=None
+    if not np.isfinite(X).all(): raise ValueError('Nonfinite input')
+
+def stats(A):
+    out=[]
+    for c in np.unique(y):
+        v=A[y==c]; out.append(dict(name=str(c),mean=v.mean(axis=0,dtype=np.float64).tolist(),min=v.min(axis=0).tolist(),max=v.max(axis=0).tolist(),n=len(v)))
+    return out
+
+def build(conf, train=False):
+    global model
+    if X is None or not len(X): raise ValueError('Import training spectra first')
+    if train and len(np.unique(y))<2: raise ValueError('At least two nonempty classes required')
+    A=X; original=np.arange(X.shape[1]); steps=[]; stage=conf.get('stage',-1); shown=None; shown_bands=None
+    for i,b in enumerate(conf['blocks']):
+        report_progress('Preprocessing '+str(i+1)+'/'+str(len(conf['blocks']))+' · '+b['kind'])
+        t=transform_block(b,A.shape[1]); A=t.fit_transform(A,y); steps.append((f'pre_{i}',t))
+        if b['kind']=='Crop': original=original[int(b['params']['first']):int(b['params']['last'])+1]
+        if not np.isfinite(A).all(): raise ValueError('Nonfinite output from '+b['kind'])
+        if stage==i: shown=stats(A); shown_bands=original.copy()
+    selected=original.copy(); spec=conf['selection']
+    if spec['kind']!='All bands':
+        report_progress('Selecting bands · '+spec['kind'])
+        inds,_=choose_features(A,y,spec); selected=original[inds]; t=selector(inds); t.fit(A,y); A=t.transform(A); steps.append(('selected_bands',t))
+    report_progress('Calculating spectral envelopes')
+    if stage==-2: shown=stats(X); shown_bands=np.arange(X.shape[1])
+    if shown is None:
+        # Show full preselection envelope, not disconnected selected channels.
+        B=X
+        for name,t in steps:
+            if name=='selected_bands': break
+            B=t.transform(B)
+        shown=stats(B); shown_bands=original
+    result=dict(stats=shown,bands=shown_bands.tolist(),selected=selected.tolist(),features=A.shape[1],selection=spec['kind'])
+    if train:
+        report_progress('Fitting '+conf['classifier']['kind'])
+        clf=estimator(conf['classifier'])
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter('always'); clf.fit(A,y)
+        report_progress('Checking training predictions')
+        model=Pipeline(steps+[('classifier',clf)])
+        result.update(classes=clf.classes_.tolist(),warnings=[str(v.message) for v in w],loss=[float(v) for v in getattr(clf,'loss_curve_',[])],accuracy=float(np.mean(clf.predict(A)==y)))
+    return result
+
+def export_model():
+    if model is None: raise ValueError('Train a model first')
+    f=io.BytesIO();joblib.dump(model,f,compress=3);return f.getvalue()
+
+def predict(buf,rows,cols):
+    if model is None: raise ValueError('Train a model first')
+    A=np.frombuffer(buf,dtype='<f4').reshape(rows,cols); valid=np.isfinite(A).all(axis=1); out=np.full(rows,-1,dtype=np.int32)
+    if valid.any():
+        pred=model.predict(A[valid]);out[valid]=np.searchsorted(model.classes_,pred)
+    return out.tobytes()
+
+def import_matrix(buf,ext,trans):
+    if ext=='npy': A=np.load(io.BytesIO(buf),allow_pickle=False)
+    elif ext=='npz':
+        with np.load(io.BytesIO(buf),allow_pickle=False) as z:
+            keys=[k for k in z.files if z[k].ndim==2 and z[k].dtype.kind in 'fiu']
+            if len(keys)!=1: raise ValueError('NPZ must contain exactly one numeric 2D matrix')
+            A=z[keys[0]]
+    elif ext=='xlsx':
+        import zipfile, posixpath, re
+        import xml.etree.ElementTree as ET
+        ns={'s':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
+        with zipfile.ZipFile(io.BytesIO(buf)) as z:
+            wb=ET.fromstring(z.read('xl/workbook.xml'))
+            sheets=wb.findall('s:sheets/s:sheet',ns)
+            if len(sheets)!=1: raise ValueError('Use one headerless numeric worksheet per file')
+            rid=sheets[0].get('{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id')
+            rels=ET.fromstring(z.read('xl/_rels/workbook.xml.rels'))
+            target=next((r.get('Target') for r in rels if r.get('Id')==rid),None)
+            if not target: raise ValueError('Worksheet relationship missing')
+            path=target.lstrip('/') if target.startswith('/') else posixpath.normpath(posixpath.join('xl',target))
+            rows=[]; width=0; last_row=0
+            with z.open(path) as sheet:
+                for event,row in ET.iterparse(sheet,events=('end',)):
+                    if row.tag!='{'+ns['s']+'}row': continue
+                    cells={}; col=0
+                    for cell in row.findall('s:c',ns):
+                        ref=cell.get('r',''); m=re.match(r'([A-Z]+)',ref)
+                        if m:
+                            col=0
+                            for ch in m.group(1): col=col*26+ord(ch)-64
+                        else: col+=1
+                        v=cell.find('s:v',ns); typ=cell.get('t','n')
+                        if typ in ('s','inlineStr','str','b','d'):
+                            raise ValueError('Expected headerless numeric spectra; nonnumeric cell '+ref)
+                        if v is not None and v.text is not None and typ!='e':
+                            cells[col-1]=float(v.text)
+                        elif typ=='e': cells[col-1]=np.nan
+                    if cells:
+                        width=max(width,max(cells)+1); rows.append(cells)
+                    row.clear()
+            if not rows or not width: raise ValueError('Empty worksheet')
+            A=np.full((len(rows),width),np.nan,dtype=np.float32)
+            for i,cells in enumerate(rows):
+                for j,v in cells.items(): A[i,j]=v
+    elif ext=='csv': A=np.loadtxt(io.BytesIO(buf),delimiter=',',ndmin=2)
+    else: raise ValueError('Unsupported extension')
+    if A.ndim!=2 or A.dtype.kind not in 'fiu': raise ValueError('Expected a two-dimensional numeric spectra matrix')
+    if trans: A=A.T
+    A=np.asarray(A,dtype='<f4',order='C'); valid=np.isfinite(A).all(axis=1); skipped=int((~valid).sum()); A=A[valid]
+    if not A.size: raise ValueError('No valid spectra')
+    return (len(A),A.shape[1],skipped,A.tobytes())
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),nextFrame=()=>new Promise(r=>requestAnimationFrame(()=>r()));
+function showLoading(title,text='',pct=0){$('loadingTitle').textContent=title;updateLoading(text,pct);$('loading').classList.add('show')}
+function updateLoading(text,pct){$('loadingText').textContent=text;$('loadingFill').style.width=clamp(pct,0,100)+'%';hudUpdate(text||'Reading cube',text.includes('MiB streamed')?Math.max(0,Math.min(100,(pct-10)/85*100)):null)}
+function hideLoading(){$('loading').classList.remove('show')}
+function nativeLittleEndian(){const b=new ArrayBuffer(2);new Uint16Array(b)[0]=0x00ff;return new Uint8Array(b)[0]===0xff}
+const NATIVE_LITTLE=nativeLittleEndian();
+
+function dtypeInfoFromDescr(descr){
+  let endian="="; let s=descr.trim();
+  if("<>|=".includes(s[0])){endian=s[0];s=s.slice(1)}
+  const kind=s[0], bytes=parseInt(s.slice(1),10);
+  if(!Number.isFinite(bytes))throw new Error(`Unsupported NumPy dtype: ${descr}`);
+  let little=endian===">"?false:endian==="<"?true:NATIVE_LITTLE;
+  if(endian==="|")little=NATIVE_LITTLE;
+  return {kind,bytes,little,descr};
+}
+function dtypeInfoFromMatType(type,little=true){
+  const map={1:["i",1],2:["u",1],3:["i",2],4:["u",2],5:["i",4],6:["u",4],7:["f",4],9:["f",8],12:["i",8],13:["u",8]};
+  if(!map[type])throw new Error(`Unsupported MATLAB numeric data type ${type}.`);
+  return {kind:map[type][0],bytes:map[type][1],little,descr:`mat:${type}`};
+}
+function makeNumericAccessor(buffer,offset,count,info){
+  const {kind,bytes,little}=info;
+  if(offset+count*bytes>buffer.byteLength)throw new Error("Numeric array exceeds file size.");
+  const aligned=(offset%bytes)===0;
+  const native=(bytes===1)||little===NATIVE_LITTLE;
+  if(native&&aligned){
+    let arr=null;
+    if(kind==="f"&&bytes===4)arr=new Float32Array(buffer,offset,count);
+    else if(kind==="f"&&bytes===8)arr=new Float64Array(buffer,offset,count);
+    else if(kind==="i"&&bytes===1)arr=new Int8Array(buffer,offset,count);
+    else if(kind==="u"&&bytes===1)arr=new Uint8Array(buffer,offset,count);
+    else if(kind==="i"&&bytes===2)arr=new Int16Array(buffer,offset,count);
+    else if(kind==="u"&&bytes===2)arr=new Uint16Array(buffer,offset,count);
+    else if(kind==="i"&&bytes===4)arr=new Int32Array(buffer,offset,count);
+    else if(kind==="u"&&bytes===4)arr=new Uint32Array(buffer,offset,count);
+    else if(kind==="i"&&bytes===8&&typeof BigInt64Array!=="undefined")arr=new BigInt64Array(buffer,offset,count);
+    else if(kind==="u"&&bytes===8&&typeof BigUint64Array!=="undefined")arr=new BigUint64Array(buffer,offset,count);
+    if(arr)return {count,get:i=>typeof arr[i]==="bigint"?Number(arr[i]):Number(arr[i]),typed:arr};
+  }
+  const dv=new DataView(buffer,offset,count*bytes);
+  const get=i=>{
+    const p=i*bytes;
+    if(kind==="f"&&bytes===4)return dv.getFloat32(p,little);
+    if(kind==="f"&&bytes===8)return dv.getFloat64(p,little);
+    if(kind==="i"&&bytes===1)return dv.getInt8(p);
+    if(kind==="u"&&bytes===1)return dv.getUint8(p);
+    if(kind==="i"&&bytes===2)return dv.getInt16(p,little);
+    if(kind==="u"&&bytes===2)return dv.getUint16(p,little);
+    if(kind==="i"&&bytes===4)return dv.getInt32(p,little);
+    if(kind==="u"&&bytes===4)return dv.getUint32(p,little);
+    if(kind==="i"&&bytes===8)return Number(dv.getBigInt64(p,little));
+    if(kind==="u"&&bytes===8)return Number(dv.getBigUint64(p,little));
+    throw new Error(`Unsupported numeric dtype ${info.descr}`);
+  };
+  return {count,get,typed:null};
+}
+class Cube{
+  constructor(name,shape,accessor,fortranOrder=false,sourceType=""){
+    if(shape.length!==3)throw new Error(`Expected 3D cube, got shape (${shape.join(", ")}).`);
+    this.name=name;this.shape=shape.map(Number);this.accessor=accessor;this.fortranOrder=!!fortranOrder;this.sourceType=sourceType;
+    this.specAxis=this.shape.findIndex(s=>s===212||s===220||s===288);
+    if(this.specAxis<0)this.specAxis=1;
+    this.spatialAxes=[0,1,2].filter(i=>i!==this.specAxis);
+    this.height=this.shape[this.spatialAxes[0]];
+    this.width=this.shape[this.spatialAxes[1]];
+    this.bands=this.shape[this.specAxis];
+  }
+  flatIndex(y,x,b){
+    const c=[0,0,0];c[this.spatialAxes[0]]=y;c[this.spatialAxes[1]]=x;c[this.specAxis]=b;
+    const [d0,d1,d2]=this.shape;
+    return this.fortranOrder ? c[0]+d0*(c[1]+d1*c[2]) : (c[0]*d1+c[1])*d2+c[2];
+  }
+  value(y,x,b){return this.accessor.get(this.flatIndex(y,x,b))}
+  spectrum(y,x){
+    const out=new Float32Array(this.bands);
+    for(let b=0;b<this.bands;b++)out[b]=this.value(y,x,b);
+    return out;
+  }
+}
+
+function parseNpyHeader(text){
+  const d=text.match(/['"]descr['"]\s*:\s*['"]([^'"]+)['"]/);
+  const f=text.match(/['"]fortran_order['"]\s*:\s*(True|False)/);
+  const s=text.match(/['"]shape['"]\s*:\s*\(([^)]*)\)/);
+  if(!d||!f||!s)throw new Error("Could not parse NumPy .npy header.");
+  const shape=s[1].split(",").map(v=>v.trim()).filter(Boolean).map(Number);
+  return {descr:d[1],fortran:f[1]==="True",shape};
+}
+function parseNPYBuffer(buffer,name="array.npy"){
+  const u8=new Uint8Array(buffer);
+  if(u8.length<12||u8[0]!==0x93||String.fromCharCode(...u8.slice(1,6))!=="NUMPY")throw new Error("Invalid .npy file.");
+  const major=u8[6], dv=new DataView(buffer);
+  let headerLen, headerStart;
+  if(major===1){headerLen=dv.getUint16(8,true);headerStart=10}
+  else {headerLen=dv.getUint32(8,true);headerStart=12}
+  const header=new TextDecoder("latin1").decode(u8.slice(headerStart,headerStart+headerLen));
+  const meta=parseNpyHeader(header);
+  const count=meta.shape.reduce((a,b)=>a*b,1);
+  const info=dtypeInfoFromDescr(meta.descr);
+  const accessor=makeNumericAccessor(buffer,headerStart+headerLen,count,info);
+  return new Cube(name,meta.shape,accessor,meta.fortran,"npy");
+}
+async function inflateBytes(bytes,format){
+  if(typeof DecompressionStream==="undefined")throw new Error("This browser does not support compressed .npz/.mat decompression.");
+  const ds=new DecompressionStream(format);
+  const stream=new Blob([bytes]).stream().pipeThrough(ds);
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+function findZipEntries(buffer){
+  const dv=new DataView(buffer), u8=new Uint8Array(buffer);
+  let eocd=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-65557);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+  if(eocd<0)throw new Error("Invalid ZIP/NPZ file.");
+  const total=dv.getUint16(eocd+10,true), cdOffset=dv.getUint32(eocd+16,true);
+  const entries=[];let p=cdOffset;
+  for(let i=0;i<total;i++){
+    if(dv.getUint32(p,true)!==0x02014b50)throw new Error("Invalid ZIP central directory.");
+    const method=dv.getUint16(p+10,true), compSize=dv.getUint32(p+20,true), size=dv.getUint32(p+24,true);
+    const nlen=dv.getUint16(p+28,true), elen=dv.getUint16(p+30,true), clen=dv.getUint16(p+32,true), local=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u8.slice(p+46,p+46+nlen));
+    entries.push({name,method,compSize,size,local});
+    p+=46+nlen+elen+clen;
+  }
+  return entries;
+}
+async function extractZipEntry(buffer,entry){
+  const dv=new DataView(buffer),u8=new Uint8Array(buffer),p=entry.local;
+  if(dv.getUint32(p,true)!==0x04034b50)throw new Error("Invalid ZIP local header.");
+  const nlen=dv.getUint16(p+26,true),elen=dv.getUint16(p+28,true),start=p+30+nlen+elen;
+  const data=u8.slice(start,start+entry.compSize);
+  if(entry.method===0)return data;
+  if(entry.method===8)return await inflateBytes(data,"deflate-raw");
+  throw new Error(`Unsupported ZIP compression method ${entry.method}.`);
+}
+async function parseNPZBuffer(buffer,name){
+  const entries=findZipEntries(buffer).filter(e=>e.name.toLowerCase().endsWith(".npy"));
+  if(!entries.length)throw new Error("No .npy array found inside .npz file.");
+  const bytes=await extractZipEntry(buffer,entries[0]);
+  const b=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
+  const cube=parseNPYBuffer(b,`${name}:${entries[0].name}`);cube.sourceType="npz";return cube;
+}
+
+function matEndian(buffer){
+  const u8=new Uint8Array(buffer);
+  const marker=String.fromCharCode(u8[126],u8[127]);
+  if(marker==="IM")return true;
+  if(marker==="MI")return false;
+  throw new Error("Invalid MATLAB v5 header.");
+}
+function align8(n){return (n+7)&~7}
+function matReadTag(buffer,offset,little){
+  const dv=new DataView(buffer);
+  if(offset+8>buffer.byteLength)return null;
+  if(little){
+    const type16=dv.getUint16(offset,true), n16=dv.getUint16(offset+2,true);
+    if(n16>0&&n16<=4&&type16>0&&type16<=18)return {type:type16,nbytes:n16,dataStart:offset+4,next:offset+8,small:true};
+    const type=dv.getUint32(offset,true),nbytes=dv.getUint32(offset+4,true);
+    return {type,nbytes,dataStart:offset+8,next:align8(offset+8+nbytes),small:false};
+  }else{
+    const first=dv.getUint32(offset,false);
+    if(first<=18){
+      const nbytes=dv.getUint32(offset+4,false);
+      return {type:first,nbytes,dataStart:offset+8,next:align8(offset+8+nbytes),small:false};
+    }
+    const type=dv.getUint16(offset,false),nbytes=dv.getUint16(offset+2,false);
+    return {type,nbytes,dataStart:offset+4,next:offset+8,small:true};
+  }
+}
+function readMatInt32Array(buffer,start,nbytes,little){
+  const dv=new DataView(buffer,start,nbytes),out=[];
+  for(let p=0;p+4<=nbytes;p+=4)out.push(dv.getInt32(p,little));
+  return out;
+}
+async function parseMatElements(buffer,start,little,candidates,namePrefix){
+  let p=start;
+  while(p+8<=buffer.byteLength){
+    const tag=matReadTag(buffer,p,little);if(!tag||tag.type===0||tag.nbytes<0)break;
+    if(tag.dataStart+tag.nbytes>buffer.byteLength)break;
+    if(tag.type===15){
+      const comp=new Uint8Array(buffer,tag.dataStart,tag.nbytes);
+      const dec=await inflateBytes(comp,"deflate");
+      const sub=dec.buffer.slice(dec.byteOffset,dec.byteOffset+dec.byteLength);
+      await parseMatElements(sub,0,little,candidates,namePrefix);
+    }else if(tag.type===14){
+      let q=tag.dataStart, end=tag.dataStart+tag.nbytes, dims=null, arrayName="", realTag=null, subIndex=0;
+      while(q+8<=end){
+        const st=matReadTag(buffer,q,little);if(!st||st.dataStart+st.nbytes>end)break;
+        if(subIndex===1)dims=readMatInt32Array(buffer,st.dataStart,st.nbytes,little).filter(v=>v>0);
+        else if(subIndex===2)arrayName=new TextDecoder().decode(new Uint8Array(buffer,st.dataStart,st.nbytes)).replace(/\0/g,"");
+        else if(subIndex>=3&&[1,2,3,4,5,6,7,9,12,13].includes(st.type)&&!realTag)realTag=st;
+        subIndex++; q=st.next;
+      }
+      if(dims&&dims.length===3&&realTag){
+        const count=dims.reduce((a,b)=>a*b,1), info=dtypeInfoFromMatType(realTag.type,little);
+        if(realTag.nbytes>=count*info.bytes){
+          const accessor=makeNumericAccessor(buffer,realTag.dataStart,count,info);
+          candidates.push({name:arrayName||`${namePrefix}_array`,shape:dims,accessor,count});
+        }
+      }
+    }
+    if(tag.next<=p)break;p=tag.next;
+  }
+}
+async function parseMATBuffer(buffer,name){
+  if(buffer.byteLength<128)throw new Error("MATLAB file is too small.");
+  const little=matEndian(buffer), candidates=[];
+  await parseMatElements(buffer,128,little,candidates,name.replace(/\.mat$/i,""));
+  if(!candidates.length)throw new Error("No 3D numeric array found in classic MATLAB .mat file.");
+  const c=candidates.reduce((a,b)=>b.count>a.count?b:a);
+  return new Cube(`${name}:${c.name}`,c.shape,c.accessor,true,"mat");
+}
+
+// MATLAB v7.3 files are HDF5 containers.  The Python source uses h5py and then
+// reverses the HDF5 axes to recover MATLAB's original axis order.  h5wasm gives
+// us the same HDF5 dataset shape and flat C-order values, so passing the reversed
+// shape to Cube with fortranOrder=true reproduces that transpose without making
+// another full copy of the cube.
+const H5WASM_URL="https://cdn.jsdelivr.net/npm/h5wasm@0.10.3/dist/esm/hdf5_hl.js";
+let h5wasmRuntimePromise=null;
+let h5MountSerial=0;
+async function getH5wasmRuntime(){
+  if(!h5wasmRuntimePromise){
+    h5wasmRuntimePromise=(async()=>{
+      let imported;
+      try{imported=await import(H5WASM_URL)}catch(err){
+        throw new Error(`Could not load the pinned HDF5 WebAssembly runtime (h5wasm 0.10.3). Check the internet connection or host h5wasm locally. ${err?.message||err}`);
+      }
+      const h5wasm=imported.default||imported;
+      const Module=await h5wasm.ready;
+      return {h5wasm,Module,FS:Module.FS};
+    })();
+  }
+  return h5wasmRuntimePromise;
+}
+function hasHdf5SignatureAt(bytes,offset){
+  return bytes.length>=offset+8&&bytes[offset]===0x89&&bytes[offset+1]===0x48&&bytes[offset+2]===0x44&&bytes[offset+3]===0x46&&bytes[offset+4]===0x0d&&bytes[offset+5]===0x0a&&bytes[offset+6]===0x1a&&bytes[offset+7]===0x0a;
+}
+function looksLikeMat73Hdf5(bytes){
+  // MATLAB v7.3 normally uses a 512-byte userblock: the MATLAB header is at
+  // byte 0 and the HDF5 superblock begins at byte 512.  Also accept ordinary
+  // HDF5 files whose signature starts at byte 0 (or another legal power-of-two
+  // userblock boundary) so NEO/HDF5 variants are handled as well.
+  const prefix=new TextDecoder("latin1").decode(bytes.slice(0,Math.min(bytes.length,128)));
+  if(prefix.includes("MATLAB 7.3 MAT-file"))return true;
+  for(const offset of [0,512,1024,2048,4096])if(hasHdf5SignatureAt(bytes,offset))return true;
+  return false;
+}
+function h5DatasetCandidates(root){
+  const out=[];
+  function walk(group,path=""){
+    let keys=[];
+    try{keys=group.keys()}catch{return}
+    for(const key of keys){
+      let obj;
+      try{obj=group.get(key)}catch{continue}
+      const objPath=path?`${path}/${key}`:String(key);
+      let shape=null;
+      try{shape=Array.isArray(obj.shape)?obj.shape.map(Number):null}catch{shape=null}
+      if(shape&&shape.length===3&&shape.every(v=>Number.isFinite(v)&&v>0)){
+        const count=shape.reduce((a,b)=>a*b,1);
+        out.push({path:objPath,dataset:obj,shape,count});
+      }else if(typeof obj?.keys==="function"){
+        walk(obj,objPath);
+      }
+    }
+  }
+  walk(root,"");
+  return out;
+}
+async function mountHdf5BrowserFile(file,FS){
+  const root="/hsi_local_files";
+  try{FS.mkdir(root)}catch{}
+  const mountPoint=`${root}/m${Date.now()}_${++h5MountSerial}`;
+  try{FS.mkdir(mountPoint)}catch{}
+  if(FS.filesystems?.WORKERFS){
+    try{
+      FS.mount(FS.filesystems.WORKERFS,{files:[file]},mountPoint);
+      return {path:`${mountPoint}/${file.name}`,cleanup:()=>{try{FS.unmount(mountPoint)}catch{}try{FS.rmdir(mountPoint)}catch{}}};
+    }catch{}
+  }
+  // Fallback for browsers/builds where WORKERFS is unavailable on the main thread.
+  // This copies the HDF5 file into Emscripten memory but preserves functionality.
+  const path=`${mountPoint}/input.mat`;
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  FS.writeFile(path,bytes);
+  return {path,cleanup:()=>{try{FS.unlink(path)}catch{}try{FS.rmdir(mountPoint)}catch{}}};
+}
+const MIB=1048576, CACHE_LIMIT=128*MIB, blockCache=new Map();let cacheBytes=0, cubeSerial=0;
+function cachePut(key,data){while(cacheBytes+data.byteLength>CACHE_LIMIT&&blockCache.size){const k=blockCache.keys().next().value;cacheBytes-=blockCache.get(k).byteLength;blockCache.delete(k)}if(data.byteLength<=CACHE_LIMIT){blockCache.set(key,data);cacheBytes+=data.byteLength}return data}
+function cacheGet(key){const v=blockCache.get(key);if(v){blockCache.delete(key);blockCache.set(key,v)}return v}
+function clearCubeCache(id){for(const [k,v] of blockCache)if(k.startsWith(id+":")){cacheBytes-=v.byteLength;blockCache.delete(k)}}
+function layoutFor(shape){const spec=shape.findIndex(v=>[212,220,288].includes(v));const b=spec<0?1:spec;const [y,x]=[0,1,2].filter(i=>i!==b);return {y,x,b,h:shape[y],w:shape[x],bands:shape[b]}}
+function readLogical(ds,L,y0,y1,x0,x1,b0,b1,step=1){
+  const r=[];r[L.y]=[y0,y1,step];r[L.x]=[x0,x1,step];r[L.b]=[b0,b1];
+  const shape=r.map(([a,b,c])=>Math.ceil((b-a)/(c||1))),data=ds.slice(r.slice().reverse());
+  const n=shape.reduce((a,b)=>a*b,1);if(!ArrayBuffer.isView(data)||data.length!==n||typeof data[0]!=="number")throw Error("HDF5 slice returned invalid numeric data (expected "+n+" values).");
+  return {data,shape,get(y,x,b){const c=[];c[L.y]=y;c[L.x]=x;c[L.b]=b;return data[c[0]+shape[0]*(c[1]+shape[1]*c[2])]}};
+}
+function makeColorPreview(read,L,step){
+ const h=Math.ceil(L.h/step),w=Math.ceil(L.w/step),canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d'),im=ctx.createImageData(w,h),means=new Float32Array(w*h),valid=[];let nonzero=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let sum=0,n=0;for(const r of read){const v=r.get(y,x,0);if(Number.isFinite(v)){sum+=v;n++;if(v!==0)nonzero++}}const v=n?sum/n:NaN;means[y*w+x]=v;if(Number.isFinite(v))valid.push(v)}
+ if(!valid.length||!nonzero)throw Error('Preview has no finite nonzero samples; read may have failed.');valid.sort((a,b)=>a-b);let lo=valid[Math.floor(valid.length*.02)],hi=valid[Math.floor(valid.length*.98)];if(!(hi>lo)){lo=valid[0];hi=valid[valid.length-1]}
+ for(let i=0;i<means.length;i++){const v=means[i],g=Number.isFinite(v)?(hi>lo?Math.round(255*clamp((v-lo)/(hi-lo),0,1)):128):0;im.data.set([g,g,g,255],4*i)}ctx.putImageData(im,0,0);return canvas;
+}
+function chooseROI(base,L,step,info,giant,bytes){return new Promise(resolve=>{
+  const dialog=$("roiDialog"),canvas=$("roiCanvas"),ctx=canvas.getContext("2d");let rot=0,drag=null,box={y0:0,x0:0,y1:L.h,x1:L.w},view;
+  $("roiTitle").textContent="Select region before loading";$("roiInfo").textContent=info;$("roiLazy").checked=!giant;$("roiLazy").disabled=giant;
+  const fields=$("roiFields");fields.replaceChildren();const inputs={};for(const k of ["y0","y1","x0","x1"]){const lab=document.createElement("label"),inp=document.createElement("input");inp.type="number";inp.min=0;inp.max=k[0]==="y"?L.h:L.w;lab.textContent=k+" ";lab.append(inp);fields.append(lab);inputs[k]=inp;inp.onchange=()=>{const v=Number(inp.value);box[k]=clamp(Math.round(v),0,Number(inp.max));normalize();draw()}}
+  function normalize(){box.y0=clamp(box.y0,0,L.h-1);box.x0=clamp(box.x0,0,L.w-1);box.y1=clamp(box.y1,box.y0+1,L.h);box.x1=clamp(box.x1,box.x0+1,L.w)}
+  function transform(y,x){return rot%180===0?(rot===0?[y,x]:[L.h-y,L.w-x]):rot===90?[L.w-x,y]:[x,L.h-y]}
+  function inverse(y,x){return rot===0?[y,x]:rot===90?[x,L.w-y]:rot===180?[L.h-y,L.w-x]:[L.h-x,y]}
+  function draw(){resizeCanvas(canvas);const w=canvas.width,h=canvas.height,sw=rot%180?L.h:L.w,sh=rot%180?L.w:L.h,k=Math.min(w/sw,h/sh)*.96,ox=(w-sw*k)/2,oy=(h-sh*k)/2;view={k,ox,oy};ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(ox,oy);ctx.scale(k,k);if(rot===90){ctx.translate(0,L.w);ctx.rotate(-Math.PI/2)}else if(rot===180){ctx.translate(L.w,L.h);ctx.rotate(Math.PI)}else if(rot===270){ctx.translate(L.h,0);ctx.rotate(Math.PI/2)}ctx.imageSmoothingEnabled=false;ctx.drawImage(base,0,0,L.w,L.h);ctx.fillStyle="#0006";ctx.fillRect(0,0,L.w,box.y0);ctx.fillRect(0,box.y1,L.w,L.h-box.y1);ctx.fillRect(0,box.y0,box.x0,box.y1-box.y0);ctx.fillRect(box.x1,box.y0,L.w-box.x1,box.y1-box.y0);ctx.strokeStyle="#ffe066";ctx.lineWidth=2/k;ctx.strokeRect(box.x0,box.y0,box.x1-box.x0,box.y1-box.y0);ctx.restore();for(const k in inputs)inputs[k].value=box[k];$("roiEstimate").textContent=`ROI: ${box.y1-box.y0} × ${box.x1-box.x0} × ${L.bands} · ${((box.y1-box.y0)*(box.x1-box.x0)*L.bands*bytes/MIB).toFixed(1)} MiB if fully loaded. End coordinates excluded.`}
+  function point(e){const r=canvas.getBoundingClientRect();return inverse(((e.clientY-r.top)*canvas.height/r.height-view.oy)/view.k,((e.clientX-r.left)*canvas.width/r.width-view.ox)/view.k)}
+  canvas.onpointerdown=e=>{drag=point(e);canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(!drag)return;const p=point(e);box={y0:Math.floor(Math.min(drag[0],p[0])),y1:Math.ceil(Math.max(drag[0],p[0])),x0:Math.floor(Math.min(drag[1],p[1])),x1:Math.ceil(Math.max(drag[1],p[1]))};normalize();draw()};canvas.onpointerup=canvas.onpointercancel=()=>{drag=null};
+  function done(v){dialog.classList.remove("show");window.removeEventListener("resize",draw);resolve(v)}
+  $("roiRotate").onclick=()=>{rot=(rot+90)%360;draw()};$("roiFull").onclick=()=>{box={y0:0,x0:0,y1:L.h,x1:L.w};draw()};$("roiCancel").onclick=()=>done(null);$("roiLoad").onclick=()=>done({...box,lazy:$("roiLazy").checked,rotation:rot});dialog.classList.add("show");window.addEventListener("resize",draw);draw();
+})}
+// Restricted raw reader: one root dataset, one legacy v1 chunk, deflate only.
+async function locateSingleDeflate(file,storedShape){
+  const head=new Uint8Array(await file.slice(0,Math.min(file.size,16*MIB)).arrayBuffer());
+  const d=new DataView(head.buffer);let base=-1;
+  for(const p of [0,512,1024,2048,4096])if(hasHdf5SignatureAt(head,p)){base=p;break}
+  if(base<0)throw Error('HDF5 signature not found');
+  const version=head[base+8],os=version<=1?head[base+13]:head[base+9];
+  if(![4,8].includes(os))throw Error('Unsupported HDF5 address size');
+  const u=(p,n)=>n===8?Number(d.getBigUint64(p,true)):d.getUint32(p,true);
+  const found=[];
+  for(let p=base;p+120<head.length;p++){
+    if(head[p]!==84||head[p+1]!==82||head[p+2]!==69||head[p+3]!==69||head[p+4]!==1||head[p+5]!==0||d.getUint16(p+6,true)!==1)continue;
+    const k=p+8+2*os, size=d.getUint32(k,true),mask=d.getUint32(k+4,true);
+    if(mask||!size||[0,1,2,3].some(i=>u(k+8+8*i,8)!==0))continue;
+    const address=base+u(k+40,os),end=k+40+os;
+    if(!Number.isSafeInteger(address)||address<base||address+size>file.size||end+40>head.length)continue;
+    if(storedShape.some((v,i)=>u(end+8+8*i,8)!==v)||u(end+32,8)!==4)continue;
+    const z=new Uint8Array(await file.slice(address,address+2).arrayBuffer());
+    if(z.length!==2||(z[0]&15)!==8||((z[0]*256+z[1])%31)!==0||(z[1]&32))continue;
+    found.push({address,size});
+  }
+  if(found.length!==1)throw Error(`Cannot safely identify single deflate chunk (${found.length} matching legacy chunk indexes). Unsupported HDF5 layout.`);
+  return found[0];
+}
+async function streamRegion(file,chunk,shape,box,bands,label){
+  const [B,W,H]=shape, h=box.y1-box.y0,w=box.x1-box.x0;
+  const out=new Float32Array(bands.length*w*h),dst=new Uint8Array(out.buffer);
+  const expected=B*W*H*4;
+  let bi=0,x=box.x0,offset=0,copied=0,last=0;
+  const start=()=>((bands[bi]*W+x)*H+box.y0)*4;
+  const rowBytes=h*4;
+  const reader=file.slice(chunk.address,chunk.address+chunk.size).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+  try{
+    while(true){
+      const {done,value}=await reader.read();if(done)break;
+      const end=offset+value.length;if(end>expected)throw Error('Decompressed chunk exceeds expected size');
+      while(bi<bands.length){
+        const a=start(),z=a+rowBytes;if(a>=end)break;
+        const lo=Math.max(a,offset),hi=Math.min(z,end);
+        if(hi>lo){dst.set(value.subarray(lo-offset,hi-offset),((bi*w+x-box.x0)*h)*4+lo-a);copied+=hi-lo}
+        if(z>end)break;
+        if(++x===box.x1){x=box.x0;bi++}
+      }
+      offset=end;if(offset-last>=16*MIB){last=offset;updateLoading(`${label}: ${(offset/MIB).toFixed(0)} / ${(expected/MIB).toFixed(0)} MiB streamed`,10+85*offset/expected);await nextFrame()}
+    }
+  }finally{try{await reader.cancel()}catch{}reader.releaseLock()}
+  if(offset!==expected||copied!==dst.length)throw Error(`Incomplete decompression: ${offset}/${expected} bytes; ROI ${copied}/${dst.length} bytes`);
+  return out;
+}
+async function streamLargeCube(file,c,L,shape,detail,step,bands){
+  const ds=c.dataset,meta=ds.metadata||{},filters=ds.filters;
+  if(L.y!==0||L.x!==1||L.b!==2||meta.size!==4||meta.littleEndian!==true||!NATIVE_LITTLE||!/[f]4?$/.test(String(ds.dtype))||!Array.isArray(filters)||filters.length!==1||filters[0].id!==1)throw Error('Streaming requires little-endian Float32, stored bands × pixels × frames, and deflate as the only filter. Actual dtype '+ds.dtype+'; filters '+JSON.stringify(filters));
+  const chunk=await locateSingleDeflate(file,c.shape);
+  updateLoading('Streaming three preview bands…',10);await nextFrame();
+  const full={y0:0,y1:L.h,x0:0,x1:L.w},p=await streamRegion(file,chunk,c.shape,full,bands,'Preview');
+  const reads=bands.map((_,i)=>({get:(y,x)=>p[(i*L.w+x*step)*L.h+y*step]}));
+  const base=makeColorPreview(reads,L,step);hideLoading();
+  const roi=await chooseROI(base,L,step,detail+' · Streaming deflate; only selected region retained.',true,4);if(!roi)return null;
+  showLoading('Loading selected region…','Streaming all spectral bands',5);await nextFrame();
+  const h=roi.y1-roi.y0,w=roi.x1-roi.x0,all=Array.from({length:L.bands},(_,i)=>i),data=await streamRegion(file,chunk,c.shape,roi,all,'ROI');
+  const cube=new Cube(file.name+':'+c.path,[h,w,L.bands],{get:i=>data[i]},true,'mat73');
+  // Preserve known spectral axis even if ROI dimension equals a band count.
+  cube.specAxis=2;cube.spatialAxes=[0,1];cube.height=h;cube.width=w;cube.bands=L.bands;
+  let finite=0,nonzero=0,total=0;for(const y of [0,Math.floor(h/2),h-1])for(const x of [0,Math.floor(w/2),w-1])for(const v of cube.spectrum(y,x)){total++;if(Number.isFinite(v)){finite++;if(v!==0)nonzero++}}
+  if(!finite||!nonzero)throw Error('ROI validation found no finite nonzero sample values');
+  cube.roi=roi;cube.fullShape=shape;cube.matlabV73=true;cube.hdf5DatasetPath=c.path;cube.hdf5StoredShape=c.shape;cube.diagnostic=`Streaming deflate · ${finite}/${total} finite sampled values · ${detail}`;
+  const preview=document.createElement('canvas');preview.width=w;preview.height=h;const pc=preview.getContext('2d');pc.imageSmoothingEnabled=false;pc.drawImage(base,-roi.x0,-roi.y0,base.width*step,base.height*step);cube.initialPreview={base:preview,pw:w,ph:h,sy:1,sx:1,rotated:new Map()};return cube;
+}
+
+async function parseHDF5MATFile(file){
+  showLoading("Loading MATLAB v7.3 / HDF5…","Starting HDF5 runtime",4);
+  const {h5wasm,FS}=await getH5wasmRuntime(),mounted=await mountHdf5BrowserFile(file,FS);let h5file,keep=false;
+  const close=()=>{try{h5file?.close()}finally{mounted.cleanup()}};
+  let detail="";
+  try{
+    h5file=new h5wasm.File(mounted.path,"r");const candidates=h5DatasetCandidates(h5file).sort((a,b)=>b.count-a.count);if(!candidates.length)throw Error("No 3D HDF5 dataset found.");
+    const c=candidates[0],ds=c.dataset,shape=c.shape.slice().reverse(),L=layoutFor(shape),meta=ds.metadata||{},bytes=Number(meta.size)||(/d$/.test(String(ds.dtype))?8:4),chunks=meta.chunks||ds.chunks,chunkMiB=Array.isArray(chunks)?chunks.reduce((a,b)=>a*b,1)*bytes/MIB:null;
+    const giant=chunkMiB===null||chunkMiB>64;detail=`Dataset ${c.path}; shape ${c.shape.join(" × ")}; chunk ${chunkMiB===null?"unknown":chunkMiB.toFixed(1)+" MiB"}.`;
+
+    const step=Math.max(4,Math.ceil(Math.max(L.h,L.w)/1000)),bands=[49,129,219].map(b=>Math.min(L.bands-1,Math.round(b*L.bands/288)));
+    if(giant){
+      if(candidates.length!==1||h5file.keys().length!==1||!Array.isArray(chunks)||chunks.some((v,i)=>v!==c.shape[i]))throw Error('Oversized chunk layout is not a supported single-dataset, single-chunk file. '+detail);
+      return await streamLargeCube(file,c,L,shape,detail,step,bands);
+    }
+    updateLoading("Reading three preview bands…",20);await nextFrame();
+    const reads=[];for(const b of bands){reads.push(readLogical(ds,L,0,L.h,0,L.w,b,b+1,step));await nextFrame()}
+    const base=makeColorPreview(reads,L,step);hideLoading();const roi=await chooseROI(base,L,step,detail+(giant?" Large-chunk warning: rechunk if reading fails.":""),giant,bytes);if(!roi)return null;
+    showLoading("Preparing selected region…","Reading full-resolution spectra",55);await nextFrame();
+    const h=roi.y1-roi.y0,w=roi.x1-roi.x0,localShape=shape.slice();localShape[L.y]=h;localShape[L.x]=w;
+    let cube;const id=++cubeSerial;
+    if(roi.lazy){
+      const bh=Math.max(1,Math.min(h,Array.isArray(chunks)?chunks[2-L.y]:32,Math.floor(8*MIB/(w*L.bands*bytes))||1));
+      function block(y){const start=Math.floor(y/bh)*bh,key=id+":"+start;let data=cacheGet(key);if(!data){data=readLogical(ds,L,roi.y0+start,roi.y0+Math.min(h,start+bh),roi.x0,roi.x1,0,L.bands);cachePut(key,data.data);return {start,data}}return {start,data:wrap(data,Math.min(bh,h-start))}}
+      function wrap(data,rows){const sh=localShape.slice();sh[L.y]=rows;return {data,get(y,x,b){const co=[];co[L.y]=y;co[L.x]=x;co[L.b]=b;return data[co[0]+sh[0]*(co[1]+sh[1]*co[2])]}}}
+      cube=new Cube(file.name+":"+c.path,localShape,{get:()=>NaN},true,"mat73");cube.value=(y,x,b)=>{const t=block(y);return t.data.get(y-t.start,x,b)};cube.spectrum=(y,x)=>{const t=block(y),out=new Float32Array(L.bands);for(let b=0;b<L.bands;b++)out[b]=t.data.get(y-t.start,x,b);return out};cube.dispose=()=>{clearCubeCache(id);close()};
+    }else{const r=readLogical(ds,L,roi.y0,roi.y1,roi.x0,roi.x1,0,L.bands);cube=new Cube(file.name+":"+c.path,localShape,{get:i=>Number(r.data[i])},true,"mat73")}
+    cube.specAxis=L.b;cube.spatialAxes=[L.y,L.x];cube.height=h;cube.width=w;cube.bands=L.bands;
+    let finite=0,nonzero=0,total=0;for(const y of [0,Math.floor(h/2),h-1])for(const x of [0,Math.floor(w/2),w-1])for(const v of cube.spectrum(y,x)){total++;if(Number.isFinite(v)){finite++;if(v!==0)nonzero++}}
+    if(!finite||!nonzero){clearCubeCache(id);throw Error("Selected region has no finite nonzero values in validation samples.")}
+    cube.roi=roi;cube.fullShape=shape;cube.matlabV73=true;cube.hdf5DatasetPath=c.path;cube.hdf5StoredShape=c.shape;cube.diagnostic=`${finite}/${total} finite sampled values · ${roi.lazy?"on-demand cache":"ROI in RAM"} · ${detail}`;
+    // Reuse the initial image, expanded to pixel coordinates for precise labeling.
+    const preview=document.createElement("canvas");preview.width=w;preview.height=h;const pc=preview.getContext("2d");pc.imageSmoothingEnabled=false;pc.drawImage(base,-roi.x0,-roi.y0,base.width*step,base.height*step);cube.initialPreview={base:preview,pw:w,ph:h,sy:1,sx:1,rotated:new Map()};
+    keep=roi.lazy;return cube;
+  }catch(e){throw Error(`${e.message||e} ${detail} No spectral data was accepted if validation failed.`)}finally{if(!keep)close()}
+}
+
+async function loadCubeFromFile(file){
+  const ext=(file.name.split(".").pop()||"").toLowerCase();
+  if(ext==="mat"){
+    // Read only the signature first so large NEO v7.3 files do not get copied
+    // into an ArrayBuffer before we know they can be mounted through h5wasm.
+    const sig=new Uint8Array(await file.slice(0,4096+8).arrayBuffer());
+    if(looksLikeMat73Hdf5(sig))return await parseHDF5MATFile(file);
+    return await parseMATBuffer(await file.arrayBuffer(),file.name);
+  }
+  const buffer=await file.arrayBuffer();
+  if(ext==="npy")return parseNPYBuffer(buffer,file.name);
+  if(ext==="npz")return await parseNPZBuffer(buffer,file.name);
+  throw new Error("Unsupported file type.");
+}
+
+function resizeCanvas(canvas){
+  const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;return true}
+  return false;
+}
+const palettes=['#5b96ef','#48c49a','#efae58','#b594ec','#ec7891','#75c8da','#b8c76b'];let classes=[],active=null,blocks=[],feature={kind:'All bands',params:{}},classifier={kind:'MLP',params:{layers:'64,32',activation:'relu',alpha:.0001,iterations:500}},bandCount=0,revision=0,dataVersion=0,sentVersion=-1,trained=false,busy=false,preview=null,modelClasses=[],timer,worker=null,seq=0,pending=new Map(),mapResult=null;
+const preDefs={'SG':{window:11,poly:2,deriv:1},'SNV':{},'StandardScaler':{},'MinMaxScaler':{},'Normalizer':{norm:['l2','l1','max']},'Crop':{first:0,last:287}};
+const featDefs={'All bands':{},'PCA bands':{count:20,pcs:5,gap:1},'mRMR':{count:20,bins:10,gap:1}};
+const modelDefs={'MLP':{layers:'64,32',activation:['relu','tanh','logistic'],alpha:.0001,iterations:500},'LDA':{},'Logistic regression':{C:1},'Linear SVM':{C:1},'RBF SVM':{C:10,gamma:'scale',probability:false},'Random forest':{trees:100,depth:0},'Extra trees':{trees:100,depth:0},'KNN':{neighbors:5}};
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}function btn(text,fn){const e=el('button',text);e.onclick=fn;return e}function options(e,values,selected){e.replaceChildren(...values.map(v=>{const o=el('option',v);o.value=v;return o}));e.value=selected}
+function defaults(def){return Object.fromEntries(Object.entries(def).map(([k,v])=>[k,Array.isArray(v)?v[0]:v]))}function status(s,bad=false){$('status').textContent=s;$('status').className='status'+(bad?' error':'');if(bad&&busy)hudError=true}
+function invalidate(data=false){revision++;if(data)dataVersion++;trained=false;preview=null;drawPreview();$('trainInfo').textContent='';$('loss').hidden=true;$('modelInfo').textContent='Pipeline changed; train before prediction.';sync();schedule()}
+function sync(){for(const id of ['train','refresh','addClass','addBlock','loadConfig','sampleMode'])$(id).disabled=busy;$('export').disabled=busy||!trained;$('loadMat').disabled=busy||!trained;$('resetRuntime').disabled=false;if(!busy)hudFinish();}
+function schedule(){clearTimeout(timer);if($('auto').checked&&bandCount)timer=setTimeout(()=>{if(!busy)run(false);else schedule()},450)}
+function renderClasses(){$('sampleNotice').hidden=!classes.some(c=>c.files.some(f=>f.synthetic));const root=$('classes');root.replaceChildren();let total=0;bandCount=0;for(const c of classes){let n=c.files.reduce((a,f)=>a+f.rows,0);total+=n;if(n)bandCount=c.files[0].cols;const row=el('div',undefined,'classrow');const color=el('input');color.type='color';color.value=c.color;color.oninput=()=>{c.color=color.value;drawPreview()};row.append(color);const select=btn(c.name+' · '+n.toLocaleString(),()=>{active=c;renderClasses()});select.className='grow'+(active===c?' primary':'');row.append(select,btn('×',()=>{if(busy)return;if(confirm('Remove class '+c.name+'?')){classes=classes.filter(x=>x!==c);if(active===c)active=classes[0];renderClasses();invalidate(true)}}));root.append(row);if(active===c){const d=el('div',undefined,'block');d.append(btn('Import files into '+c.name,()=>{if(!busy)$('dataInput').click()}));const list=el('div',undefined,'filelist');for(const f of c.files){const r=el('div',undefined,'fileline');r.append(el('span',f.name+' · '+f.rows+' spectra'+(f.skipped?' · '+f.skipped+' invalid excluded':'')),btn('×',()=>{if(busy)return;c.files=c.files.filter(x=>x!==f);renderClasses();invalidate(true)}));list.append(r)}d.append(list);root.append(d)}}$('dataSummary').textContent=`${classes.length} classes · ${total.toLocaleString()} spectra · ${bandCount||'—'} bands`;drawPreview()}
+$('addClass').onclick=()=>{const name=$('className').value.trim();if(!name||classes.some(c=>c.name===name)){status('Enter a unique nonempty class name.',true);return}active={name,color:palettes[classes.length%palettes.length],files:[]};classes.push(active);$('className').value='';renderClasses();invalidate(true)};
+function fields(root,obj,def){const f=el('div',undefined,'fields');for(const [k,v] of Object.entries(def)){const label=el('label',k);let input;if(Array.isArray(v)){input=el('select');options(input,v,obj.params[k])}else{input=el('input');input.type=typeof v==='number'?'number':typeof v==='boolean'?'checkbox':'text';if(typeof v==='number')input.step='any';if(input.type==='checkbox')input.checked=obj.params[k];else input.value=obj.params[k]}input.onchange=()=>{obj.params[k]=input.type==='checkbox'?input.checked:input.type==='number'?Number(input.value):input.value;invalidate()};label.append(input);f.append(label)}root.append(f)}
+let selectedNode={type:'input'},dragBlock=null;
+function blockTitle(k){return ({SG:'Savitzky–Golay',Crop:'Spectral cropping',MLP:'Shallow neural network (MLP)','PCA bands':'PCA loading selection'})[k]||k}
+function changeGraph(type,kind,index,from){if(busy)return;if(type==='pre'){if(from!==undefined){const item=blocks.splice(from,1)[0];if(from<index)index--;blocks.splice(index,0,item)}else blocks.splice(index,0,{kind,params:defaults(preDefs[kind])});selectedNode={type,index};}else if(type==='feature'||type==='model'){const obj=type==='feature'?feature:classifier,defs=type==='feature'?featDefs:modelDefs;obj.kind=kind;obj.params=defaults(defs[kind]);selectedNode={type};}renderBlocks();invalidate()}
+function draggable(e,d){e.draggable=true;e.ondragstart=ev=>{if(busy){ev.preventDefault();return}dragBlock=d;ev.dataTransfer.setData('text/plain',JSON.stringify(d));ev.dataTransfer.effectAllowed=d.from===undefined?'copy':'move'};e.ondragend=()=>{dragBlock=null;clearGraphDrop()}}
+function target(e,type,index){e.ondragover=ev=>{if(!busy&&dragBlock?.type===type){ev.preventDefault();ev.dataTransfer.dropEffect=dragBlock.from===undefined?'copy':'move';e.classList.add('over')}};e.ondragleave=()=>e.classList.remove('over');e.ondrop=ev=>{ev.preventDefault();e.classList.remove('over');const d=dragBlock;dragBlock=null;if(d?.type===type)changeGraph(type,d.kind,index,d.from)}}
+
+const blockTips={"SG": "Savitzky–Golay: fits local polynomials to smooth spectra or calculate derivatives. Derivatives help suppress baseline variation and reveal absorption features; large windows may blur narrow peaks.", "SNV": "Standard normal variate: centers and scales each spectrum independently to reduce additive baseline and multiplicative intensity differences.", "StandardScaler": "Centers each spectral band and scales it to unit variance using statistics fitted on the training spectra.", "MinMaxScaler": "Scales each band to the training range 0–1. New measurements may fall outside this range.", "Normalizer": "Scales each spectrum to unit L1, L2 or maximum norm, reducing overall intensity differences.", "Crop": "Keeps an inclusive range of spectral columns and discards the others. Indices refer to the input of this block.", "All bands": "Keeps all features remaining after preprocessing; no additional band selection.", "PCA bands": "Ranks original input bands by variance-weighted squared PCA loadings. Keeps selected bands rather than projecting spectra into principal component scores.", "mRMR": "Minimum redundancy maximum relevance: selects bands with high mutual information with class labels and low redundancy with previously selected bands. Uses discretized spectra.", "MLP": "Shallow neural network: learns nonlinear class boundaries using configurable fully connected hidden layers. Scaling is often helpful.", "LDA": "Linear discriminant analysis: separates classes using class means and a shared covariance estimate; produces linear decision boundaries.", "Logistic regression": "Learns regularized linear class boundaries and estimates class probabilities. C controls inverse regularization strength.", "Linear SVM": "Learns linear maximum-margin decision boundaries. C controls inverse regularization strength; does not provide probabilities directly.", "RBF SVM": "Uses a radial basis kernel to learn nonlinear class boundaries. C and gamma control regularization and kernel width; probability estimation is optional.", "Random forest": "Combines decision trees trained with bootstrap samples and randomized feature subsets to classify spectra.", "Extra trees": "Combines highly randomized decision trees using random split thresholds to learn nonlinear class boundaries.", "KNN": "Classifies a spectrum by voting among its nearest training spectra. Scaling is important; prediction can be slow for large datasets.", "input": "Raw imported training spectra and their user-assigned class labels. Preprocessing is applied in pipeline order.", "output": "Exports the complete fitted scikit-learn pipeline, including preprocessing, fixed selected band indices and classifier, as a Joblib file."};
+function attachBlockTip(e,key){
+  const message=blockTips[key];if(!message)return;
+  e.dataset.blockTip=message;
+  e.setAttribute('aria-description',message);
+}
+const hoverTip=document.createElement('div');hoverTip.id='blockHoverTip';hoverTip.setAttribute('role','tooltip');hoverTip.hidden=true;document.body.append(hoverTip);
+let tipTarget=null,tipTimer=null;
+try{$('disableTips').checked=localStorage.getItem('hsi.disableTips')==='1'}catch{}
+$('disableTips').onchange=()=>{hideBlockTip();try{localStorage.setItem('hsi.disableTips',$('disableTips').checked?'1':'0')}catch{}};
+const cursorHud=document.createElement('div');cursorHud.id='cursorHud';cursorHud.setAttribute('aria-hidden','true');cursorHud.innerHTML='<svg viewBox="0 0 32 32"><circle class="track" cx="16" cy="16" r="12"/><circle class="arc" cx="16" cy="16" r="12"/></svg><span class="hudText"></span>';document.body.append(cursorHud);
+const hudArc=cursorHud.querySelector('.arc'),hudText=cursorHud.querySelector('.hudText'),hudLength=2*Math.PI*12;
+let hudX=innerWidth-230,hudY=18,hudTimer=null,hudError=false,hudActive=false;
+function positionHud(){const w=cursorHud.offsetWidth||150,h=cursorHud.offsetHeight||26;let x=hudX+18,y=hudY+18;if(x+w>innerWidth-8)x=hudX-w-12;if(y+h>innerHeight-8)y=hudY-h-12;cursorHud.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';cursorHud.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px'}
+document.addEventListener('pointermove',e=>{hudX=e.clientX;hudY=e.clientY;if(cursorHud.classList.contains('visible'))positionHud()},{passive:true});window.addEventListener('resize',positionHud);
+function hudUpdate(label,pct=null){clearTimeout(hudTimer);hudActive=true;cursorHud.className='visible'+(pct===null?' indeterminate':'');hudArc.style.strokeDasharray=pct===null?`${hudLength*.28} ${hudLength*.72}`:`${hudLength*Math.max(0,Math.min(100,pct))/100} ${hudLength}`;hudText.textContent=label+(pct===null?'':` · ${Math.round(pct)}%`);positionHud();hideBlockTip()}
+function hudStart(label){hudError=false;hudUpdate(label)}
+function hudFinish(){if(!hudActive)return;hudActive=false;clearTimeout(hudTimer);cursorHud.className='visible '+(hudError?'failed':'done');hudArc.style.strokeDasharray=`${hudLength} ${hudLength}`;hudText.textContent=hudError?'Check status':'Done';positionHud();hudTimer=setTimeout(()=>{cursorHud.className='';},850)}
+
+function hideBlockTip(){clearTimeout(tipTimer);tipTarget=null;hoverTip.hidden=true;}
+function showBlockTip(target){
+  if($('disableTips').checked||busy||!target.isConnected||tipTarget!==target||dragBlock)return;
+  hoverTip.textContent=target.dataset.blockTip;hoverTip.hidden=false;
+  const r=target.getBoundingClientRect(),t=hoverTip.getBoundingClientRect();
+  let x=r.right+10;if(x+t.width>innerWidth-8)x=r.left-t.width-10;
+  if(x<8)x=Math.max(8,Math.min(r.left,innerWidth-t.width-8));
+  let y=r.top+(r.height-t.height)/2;
+  hoverTip.style.left=x+'px';hoverTip.style.top=Math.max(8,Math.min(y,innerHeight-t.height-8))+'px';
+}
+function queueBlockTip(target){if($('disableTips').checked||busy||tipTarget===target)return;hideBlockTip();tipTarget=target;tipTimer=setTimeout(()=>showBlockTip(target),350);}
+document.addEventListener('pointerover',e=>{const target=e.target.closest('[data-block-tip]');if(target)queueBlockTip(target);});
+document.addEventListener('pointerout',e=>{if(tipTarget&&(!(e.relatedTarget instanceof Node)||!tipTarget.contains(e.relatedTarget)))hideBlockTip();});
+document.addEventListener('focusin',e=>{const target=e.target.closest('[data-block-tip]');if(target)queueBlockTip(target);});
+document.addEventListener('focusout',hideBlockTip);
+for(const event of ['pointerdown','dragstart','dragend','scroll','wheel'])document.addEventListener(event,hideBlockTip,true);
+window.addEventListener('resize',hideBlockTip);document.addEventListener('keydown',e=>{if(e.key==='Escape')hideBlockTip();});
+
+function renderLibrary(){const r=$('library');r.replaceChildren(el('h2','Block library'));for(const [type,defs,title] of [['pre',preDefs,'Preprocessing'],['feature',featDefs,'Band selection'],['model',modelDefs,'Classifier']]){r.append(el('h3',title));for(const kind of Object.keys(defs)){const e=btn(blockTitle(kind),()=>changeGraph(type,kind,selectedNode.type==='pre'?selectedNode.index+1:blocks.length));e.className='palette-item';e.dataset.type=type;attachBlockTip(e,kind);draggable(e,{type,kind});r.append(e)}}}
+function renderInspector(){const r=$('inspector');r.replaceChildren(el('h2','Parameters'));const {type,index}=selectedNode;const obj=type==='pre'?blocks[index]:type==='feature'?feature:type==='model'?classifier:null;const defs=type==='pre'?preDefs:type==='feature'?featDefs:modelDefs;if(!obj){r.append(el('p','Select a block to inspect its parameters.','small'));return}r.append(el('h3',blockTitle(obj.kind)));fields(r,obj,defs[obj.kind]);for(const input of r.querySelectorAll('input,select')){const old=input.onchange;input.onchange=()=>{if(busy)return;old();renderGraph()}}if(!Object.keys(defs[obj.kind]).length)r.append(el('p','No configurable parameters.','small'));if(type==='pre'){const row=el('div',undefined,'row');row.style.marginTop='12px';for(const [label,d] of [['↑',-1],['↓',1]]){const b=btn(label,()=>{if(busy)return;changeGraph('pre',obj.kind,index+(d<0?-1:2),index)});b.disabled=index+d<0||index+d>=blocks.length;row.append(b)}row.append(btn('Remove',()=>{if(busy)return;blocks.splice(index,1);selectedNode={type:'input'};renderBlocks();invalidate()}));r.append(row)}if(type==='feature'&&obj.kind==='mRMR')r.append(el('p','Greedy mutual information difference. May be slow on large datasets.','small'))}
+function renderGraph(){const r=$('blocks');r.replaceChildren();function node(type,title,obj,index){const e=el('div',undefined,'node '+type);e.tabIndex=0;e.setAttribute('role','button');e.classList.toggle('selected',selectedNode.type===type&&(type!=='pre'||selectedNode.index===index));e.append(el('strong',title));if(obj)e.append(el('div',Object.entries(obj.params).map(([k,v])=>k+': '+v).join(' · ')||'Default settings','small'));else e.append(el('div',type==='input'?'Imported class spectra':'Fitted scikit-learn pipeline','small'));const choose=()=>{selectedNode={type,index};renderGraph();renderInspector();if(type==='pre'||type==='input'||type==='feature'){const value=type==='pre'?String(index):type==='input'?'-2':'-1';if($('stage').value!==value){$('stage').value=value;schedule()}}};e.onclick=choose;e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();choose()}};if(type==='pre')draggable(e,{type,kind:obj.kind,from:index});attachBlockTip(e,obj?obj.kind:type);e.dataset.nodeType=type;if(type==='pre')e.dataset.nodeIndex=index;r.append(e)}function slot(i,accept=true){const e=el('div',undefined,'slot');e.append(el('span','↓'));if(accept){e.dataset.insertIndex=i;e.title='Drop preprocessing here'}r.append(e)}node('input','Raw spectra');for(let i=0;i<blocks.length;i++){slot(i);node('pre',blockTitle(blocks[i].kind),blocks[i],i)}slot(blocks.length);node('feature',blockTitle(feature.kind),feature);slot(0,false);node('model',blockTitle(classifier.kind),classifier);slot(0,false);node('output','Joblib output')}
+function clearGraphDrop(){const r=$('blocks');r.classList.remove('drag-active');r.querySelectorAll('.insert-before,.insert-after,.insert-slot,.drop-replace,.over').forEach(e=>e.classList.remove('insert-before','insert-after','insert-slot','drop-replace','over'))}
+function graphDropPosition(y,d){const r=$('blocks');if(d.type!=='pre')return {mark:r.querySelector('[data-node-type="'+d.type+'"]'),style:'drop-replace',index:0};const nodes=Array.from(r.querySelectorAll('[data-node-type="pre"]'));let i=nodes.findIndex(e=>{const b=e.getBoundingClientRect();return y<b.top+b.height/2});if(i<0)i=nodes.length;const slot=r.querySelector('[data-insert-index="'+i+'"]');if(i<nodes.length)return {index:i,mark:nodes[i],style:'insert-before'};return {index:i,mark:slot,style:'insert-slot'}}
+function installGraphDrop(){const r=$('blocks');r.ondragover=ev=>{if(busy||!dragBlock)return;ev.preventDefault();ev.dataTransfer.dropEffect=dragBlock.from===undefined?'copy':'move';clearGraphDrop();r.classList.add('drag-active');const p=graphDropPosition(ev.clientY,dragBlock);p.mark?.classList.add(p.style)};r.ondragleave=ev=>{if(!r.contains(ev.relatedTarget))clearGraphDrop()};r.ondrop=ev=>{if(busy||!dragBlock)return;ev.preventDefault();const d=dragBlock,p=graphDropPosition(ev.clientY,d);dragBlock=null;clearGraphDrop();changeGraph(d.type,d.kind,p.index,d.from)}}
+installGraphDrop();
+function renderBlocks(){const prev=$('stage').value;options($('stage'),['-1','-2',...blocks.map((_,i)=>String(i))],prev);$('stage').options[0].text='Final preprocessing';$('stage').options[1].text='Raw spectra';blocks.forEach((b,i)=>$('stage').options[i+2].text=`After ${i+1}. ${b.kind}`);if($('stage').selectedIndex<0)$('stage').value='-1';if(selectedNode.type==='pre'&&!blocks[selectedNode.index])selectedNode={type:'input'};renderLibrary();renderGraph();renderInspector()}
+options($('addKind'),Object.keys(preDefs),'SG');$('addBlock').onclick=()=>{const kind=$('addKind').value;blocks.push({kind,params:defaults(preDefs[kind])});renderBlocks();invalidate()};
+function config(){return {blocks,selection:feature,classifier,stage:Number($('stage').value)}}
+function download(data,name,type='application/octet-stream'){const a=el('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('saveConfig').onclick=()=>download(JSON.stringify(config(),null,2),'pipeline-settings.json','application/json');$('loadConfig').onclick=()=>$('configInput').click();$('configInput').onchange=async()=>{try{const c=JSON.parse(await $('configInput').files[0].text());if(!Array.isArray(c.blocks)||c.blocks.some(b=>!Object.hasOwn(preDefs,b.kind))||!Object.hasOwn(featDefs,c.selection.kind)||!Object.hasOwn(modelDefs,c.classifier.kind))throw Error('Unsupported settings');blocks=c.blocks;feature=c.selection;classifier=c.classifier;renderBlocks();invalidate()}catch(e){status(e.message,true)}$('configInput').value=''};
+const workerCode=`importScripts('https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js');let py;onmessage=async e=>{const {id,op,args,engine}=e.data;try{if(!py){postMessage({notice:'Downloading Python, NumPy, SciPy and scikit-learn…'});py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/'});await py.loadPackage(['numpy','scipy','scikit-learn','joblib']);py.globals.set('report_progress',label=>postMessage({phase:String(label)}));await py.runPythonAsync(engine);postMessage({notice:'Runtime ready · scikit-learn '+py.runPython('sklearn.__version__')})}let result;if(op==='import')postMessage({phase:'Reading spectra'});else if(op==='set')postMessage({phase:'Preparing training data'});else if(op==='build')postMessage({phase:args.train?'Training pipeline':'Updating spectra'}); if(op==='set'){py.globals.set('buf',args.data);py.globals.set('rows',args.rows);py.globals.set('cols',args.cols);py.globals.set('labels_json',JSON.stringify(args.labels));py.runPython('set_data(bytes(buf.to_py()),rows,cols,json.loads(labels_json))');result=true}else if(op==='build'){py.globals.set('conf_json',JSON.stringify(args.conf));py.globals.set('train_flag',args.train);result=JSON.parse(py.runPython('json.dumps(json_native(build(json.loads(conf_json),train_flag)),allow_nan=False)'))}else if(op==='export'){let p=py.runPython('export_model()');result=p.toJs?p.toJs():p;p.destroy?.()}else if(op==='predict'){py.globals.set('buf',args.data);py.globals.set('rows',args.rows);py.globals.set('cols',args.cols);let p=py.runPython('predict(bytes(buf.to_py()),rows,cols)');result=p.toJs?p.toJs():p;p.destroy?.()}else if(op==='import'){py.globals.set('buf',args.data);py.globals.set('ext',args.ext);py.globals.set('trans',args.transpose);let p=py.runPython('import_matrix(bytes(buf.to_py()),ext,trans)');let a=p.toJs();p.destroy();result={rows:a[0],cols:a[1],skipped:a[2],data:a[3]}}postMessage({id,result})}catch(err){postMessage({id,error:String(err)})}finally{if(py)for(const k of ['buf','labels_json','conf_json'])try{py.globals.delete(k)}catch{}}}`;
+function rpc(op,args={},transfer=[]){if(!worker){worker=new Worker(URL.createObjectURL(new Blob([workerCode],{type:'text/javascript'})));worker.onmessage=e=>{const {id,result,error,notice,phase}=e.data;if(phase){if(busy)hudUpdate(phase);return}if(notice){$('runtime').textContent=notice;if(busy)hudUpdate(notice.startsWith('Runtime ready')?'Engine ready':'Starting ML engine');return}const p=pending.get(id);if(p){pending.delete(id);error?p.reject(Error(error)):p.resolve(result)}};worker.onerror=e=>{for(const p of pending.values())p.reject(Error(e.message||'Worker failed to initialize'));pending.clear();worker.terminate();worker=null;sentVersion=-1;trained=false;sync()}}return new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});worker.postMessage({id,op,args,engine:$('engine').textContent},transfer)})}
+$('resetRuntime').onclick=()=>{if(busy){status('Wait until the current operation finishes before resetting.',true);return}if(worker)worker.terminate();worker=null;sentVersion=-1;trained=false;$('runtime').textContent='Engine reset';sync();status('Engine reset. Imported files are retained; train again.')};
+$('dataInput').onchange=async()=>{if(!active||busy)return;const target=active,files=[...$('dataInput').files];$('dataInput').value='';if(!files.length)return;busy=true;hudStart('Loading spectra');sync();const errors=[];let fileIndex=0;for(const f of files){hudUpdate(`Import ${fileIndex+1}/${files.length}`,100*fileIndex/files.length);try{status('Importing '+f.name+'…');const data=new Uint8Array(await f.arrayBuffer());const r=await rpc('import',{data,ext:f.name.split('.').pop().toLowerCase(),transpose:$('transpose').checked},[data.buffer]);if(bandCount&&bandCount!==r.cols)throw Error(`Expected ${bandCount} bands, got ${r.cols}`);bandCount=r.cols;target.files.push({...r,name:f.name});}catch(e){errors.push(f.name+': '+e.message)}finally{fileIndex++;hudUpdate(`Imported ${fileIndex}/${files.length}`,100*fileIndex/files.length)}}hudError=!!errors.length;busy=false;renderClasses();invalidate(true);status(errors.length?errors.join('\n'):`Imported ${files.length} file(s) into ${target.name}.`,!!errors.length)};
+async function sendData(){if(sentVersion===dataVersion)return;const rows=classes.reduce((n,c)=>n+c.files.reduce((s,f)=>s+f.rows,0),0),a=new Float32Array(rows*bandCount),labels=[];let offset=0;for(const c of classes)for(const f of c.files){a.set(new Float32Array(f.data.buffer,f.data.byteOffset,f.rows*f.cols),offset);offset+=f.rows*f.cols;for(let i=0;i<f.rows;i++)labels.push(c.name)}await rpc('set',{data:new Uint8Array(a.buffer),rows,cols:bandCount,labels},[a.buffer]);sentVersion=dataVersion}
+async function run(train){if(busy||!bandCount)return;clearTimeout(timer);busy=true;hudStart(train?'Training pipeline':'Updating spectra');if(train)trained=false;sync();const rev=revision;try{status(train?'Fitting preprocessing, selected bands and classifier…':'Updating class means and min–max envelopes…');await sendData();const r=await rpc('build',{conf:config(),train});if(rev!==revision){status('Configuration changed during calculation. Refresh or retrain.');return}preview=r;drawPreview();if(train){trained=true;modelClasses=r.classes;$('modelInfo').textContent=`Fitted ${classifier.kind} · ${r.features} model features · ${modelClasses.length} classes`;$('trainInfo').textContent=`Training-set accuracy: ${(r.accuracy*100).toFixed(2)}% (not independent validation). ${r.warnings.join(' ')}`;drawLoss(r.loss)}status(train?'Training complete. Joblib export is available.':'Preview updated using every valid imported spectrum.');}catch(e){status(e.message,true);if(train)trained=false}finally{busy=false;sync();if(rev!==revision)schedule()}}
+$('train').onclick=()=>run(true);$('refresh').onclick=()=>run(false);$('stage').onchange=schedule;$('auto').onchange=schedule;$('envelopes').onchange=drawPreview;$('markers').onchange=drawPreview;$('export').onclick=async()=>{if(!trained||busy)return;busy=true;hudStart('Exporting Joblib');sync();try{const b=await rpc('export');download(b,classes.some(c=>c.files.some(f=>f.synthetic))?'HSI_SYNTHETIC_DEMO.joblib':'HSI_classifier.joblib');status('Joblib exported.')}catch(e){status(e.message,true)}finally{busy=false;sync()}};
+function drawPreview(){const c=$('spectral');if(c.offsetWidth===0)return;resizeCanvas(c);const ctx=c.getContext('2d'),d=window.devicePixelRatio||1,W=c.width/d,H=c.height/d;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);const root=$('legend');root.replaceChildren();if(!preview){$('selectedBands').textContent='';$('previewInfo').textContent='Preview pending.';ctx.fillStyle='#a0aec0';ctx.fillText('Import spectra and update preview',20,30);return}const p=preview,sets=p.stats.filter(s=>classes.find(c=>c.name===s.name)?.visible!==false),bounds=$('envelopes').checked;let lo=Infinity,hi=-Infinity;for(const s of sets){for(const v of bounds?s.min:s.mean)lo=Math.min(lo,v);for(const v of bounds?s.max:s.mean)hi=Math.max(hi,v)}if(!Number.isFinite(lo)){lo=0;hi=1}if(hi===lo){lo-=.5;hi+=.5}const pad=(hi-lo)*.05;lo-=pad;hi+=pad;const L=65,R=W-20,T=18,B=H-35,x=b=>L+(R-L)*b/Math.max(1,bandCount-1),y=v=>B-(B-T)*(v-lo)/(hi-lo);ctx.font='11px system-ui';ctx.textAlign='right';for(let i=0;i<=5;i++){const v=lo+(hi-lo)*i/5,yy=y(v);ctx.strokeStyle='#253448';ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(R,yy);ctx.stroke();ctx.fillStyle='#9aacc3';ctx.fillText(v.toPrecision(4),L-5,yy+4)}ctx.textAlign='center';for(let i=0;i<=6;i++){const b=Math.round((bandCount-1)*i/6);ctx.fillText(b,x(b),B+15)}ctx.fillText('Original spectral band index',W/2,H-5);if($('markers').checked&&p.selection!=='All bands'){ctx.fillStyle='#d5aa3c55';for(const b of p.selected)ctx.fillRect(x(b)-1.5,T,3,B-T)}function path(v){for(let i=0;i<v.length;i++){const a=x(p.bands[i]),b=y(v[i]);i?ctx.lineTo(a,b):ctx.moveTo(a,b)}}for(const s of sets){const color=classes.find(c=>c.name===s.name)?.color||'#aaa';if(bounds){ctx.beginPath();path(s.max);for(let i=s.min.length-1;i>=0;i--)ctx.lineTo(x(p.bands[i]),y(s.min[i]));ctx.closePath();ctx.fillStyle=color+'28';ctx.fill();ctx.strokeStyle=color+'99';ctx.lineWidth=.8;ctx.setLineDash([3,3]);for(const a of [s.min,s.max]){ctx.beginPath();path(a);ctx.stroke()}ctx.setLineDash([])}ctx.beginPath();path(s.mean);ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.stroke()}for(const s of p.stats){const c=classes.find(c=>c.name===s.name);if(!c)continue;const l=el('label',undefined,'check'),i=el('input');i.type='checkbox';i.checked=c.visible!==false;i.onchange=()=>{c.visible=i.checked;drawPreview()};const sw=el('span',undefined,'swatch');sw.style.background=c.color;l.append(i,sw,document.createTextNode(c.name+' ('+s.n+')'));root.append(l)}$('previewInfo').textContent=`${p.features} classifier features · ${p.selection} · ${p.stats.reduce((n,s)=>n+s.n,0)} spectra · mean and actual min–max`; $('selectedBands').textContent=p.selected.join(', ')}
+function drawLoss(loss){const c=$('loss');c.hidden=!loss.length;if(!loss.length)return;resizeCanvas(c);const ctx=c.getContext('2d'),w=c.width,h=c.height,hi=Math.max(...loss),lo=Math.min(...loss);ctx.clearRect(0,0,w,h);ctx.fillStyle='#b9c9e8';ctx.fillText('MLP training loss',12,16);ctx.beginPath();for(let i=0;i<loss.length;i++){const x=12+(w-24)*i/Math.max(1,loss.length-1),y=h-12-(h-38)*(loss[i]-lo)/(hi-lo||1);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.strokeStyle='#6385ee';ctx.lineWidth=2;ctx.stroke()}
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{for(const x of document.querySelectorAll('[data-tab]'))x.classList.toggle('active',x===b);$('design').hidden=b.dataset.tab!=='design';$('prediction').hidden=b.dataset.tab!=='prediction';drawPreview()};window.addEventListener('resize',drawPreview);
+$('loadMat').onclick=()=>$('matInput').click();$('matInput').onchange=async()=>{const f=$('matInput').files[0];$('matInput').value='';if(!f||!trained||busy)return;busy=true;hudStart('Reading MAT cube');sync();$('savePng').disabled=$('saveMap').disabled=true;mapResult=null;$('distribution').replaceChildren();$('predStatus').className='status';let cube;try{$('predStatus').textContent='Reading '+f.name;cube=await loadCubeFromFile(f);if(!cube)return;if(cube.bands!==bandCount)throw Error(`Model expects ${bandCount} bands; cube contains ${cube.bands}`);const w=cube.width,h=cube.height,n=w*h,map=new Int32Array(n),counts=new Array(modelClasses.length).fill(0);const orig=$('original');orig.width=w;orig.height=h;if(cube.initialPreview)orig.getContext('2d').drawImage(cube.initialPreview.base,0,0,w,h);else {const L={h,w,bands:cube.bands},step=Math.max(1,Math.ceil(Math.max(h,w)/600)),reads=[49,129,219].map(b=>({get:(y,x)=>cube.value(y*step,x*step,Math.min(cube.bands-1,Math.floor(b*cube.bands/288)))}));orig.getContext('2d').drawImage(makeColorPreview(reads,L,step),0,0,w,h);}const out=$('classified');out.width=w;out.height=h;const ctx=out.getContext('2d'),im=ctx.createImageData(w,h);for(let start=0;start<n;start+=2048){const rows=Math.min(2048,n-start),a=new Float32Array(rows*bandCount);for(let i=0;i<rows;i++){const pos=start+i;a.set(cube.spectrum(Math.floor(pos/w),pos%w),i*bandCount)}const bytes=await rpc('predict',{data:new Uint8Array(a.buffer),rows,cols:bandCount},[a.buffer]);const pred=new Int32Array(bytes.buffer,bytes.byteOffset,rows);map.set(pred,start);for(let i=0;i<rows;i++){const k=pred[i],color=k<0?'#333333':classes.find(c=>c.name===modelClasses[k])?.color||'#aaaaaa';if(k>=0)counts[k]++;const num=parseInt(color.slice(1),16);im.data.set([num>>16,(num>>8)&255,num&255,255],(start+i)*4)}$('predStatus').textContent=`Classifying ${Math.min(start+rows,n).toLocaleString()} / ${n.toLocaleString()} pixels`;hudUpdate('Classifying pixels',100*Math.min(start+rows,n)/n);ctx.putImageData(im,0,0);await nextFrame()}mapResult={map,w,h};$('savePng').disabled=$('saveMap').disabled=false;const dist=$('distribution');dist.replaceChildren();modelClasses.forEach((name,i)=>dist.append(el('div',`${i}: ${name} · ${counts[i].toLocaleString()} (${(100*counts[i]/n).toFixed(1)}%)`)));dist.append(el('div',`−1: invalid · ${n-counts.reduce((a,b)=>a+b,0)}`));$('predStatus').textContent=`Classified ${f.name} · ${h} × ${w} · ROI origin ${cube.roi?.y0||0}, ${cube.roi?.x0||0}`;}catch(e){hudError=true;$('predStatus').textContent=e.message; $('predStatus').className='status error'}finally{cube?.dispose?.();hideLoading();busy=false;sync()}};
+$('savePng').onclick=()=>$('classified').toBlob(b=>download(b,'classification.png','image/png'));$('saveMap').onclick=()=>{if(!mapResult)return;const {map,w,h}=mapResult;let s=`{'descr': '<i4', 'fortran_order': False, 'shape': (${h}, ${w}), }`;s+=' '.repeat((64-(10+s.length+1)%64)%64)+'\n';const header=new TextEncoder().encode(s),prefix=new Uint8Array([147,78,85,77,80,89,1,0,header.length&255,header.length>>8]);download(new Blob([prefix,header,map]),'classification.npy')};
+
+function generateSampleSpectra(){
+  let seed=42;
+  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed+0.5)/4294967296};
+  const normal=()=>Math.sqrt(-2*Math.log(random()))*Math.cos(2*Math.PI*random());
+  const peaks=[[[.19,.035,.075],[.36,.055,.22],[.69,.048,.29],[.86,.037,.09]],[[.22,.04,.10],[.40,.048,.20],[.64,.055,.18],[.78,.036,.16],[.88,.032,.10]]];
+  return ['PE','PP'].map((name,k)=>{
+    const rows=100,cols=288,a=new Float32Array(rows*cols);
+    for(let i=0;i<rows;i++){
+      const baseline=.75+.035*normal(),slope=.12+.035*normal(),gain=1+.09*normal(),shift=.003*normal();
+      const heights=peaks[k].map(p=>p[2]*(1+.07*normal()));
+      for(let j=0;j<cols;j++){
+        const t=j/(cols-1);let v=baseline+slope*t+.018*Math.sin(t*6+i*.03);
+        peaks[k].forEach((p,m)=>{v+=gain*heights[m]*Math.exp(-.5*((t-p[0]-shift)/p[1])**2)});
+        a[i*cols+j]=v+.0025*normal()+(i===99?.08*Math.exp(-.5*((t-.52)/.035)**2):0);
+      }
+    }
+    return {name,color:palettes[k],files:[{name:`Synthetic ${name} (demo)`,rows,cols,skipped:0,data:new Uint8Array(a.buffer),synthetic:true}]};
+  });
+}
+$('sampleMode').onclick=()=>{
+  if(busy)return;
+  if(classes.length&&!confirm('Replace the current training classes and spectra with synthetic PE and PP demo data? The pipeline settings will be retained.'))return;
+  classes=generateSampleSpectra();active=classes[0];renderClasses();invalidate(true);
+  status('Sample Mode: 100 synthetic PE + 100 synthetic PP spectra, 288 bands each. Not measured material data.');
+};
+
+renderClasses();renderBlocks();sync();
+</script></body></html>
